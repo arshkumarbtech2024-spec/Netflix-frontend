@@ -1,0 +1,511 @@
+import { useState } from 'react';
+import { Film, Users, DollarSign, TrendingUp, LogOut, Star, CreditCard, Clock, BarChart3, User, Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area } from 'recharts';
+
+export default function NetflixDashboard() {
+  const [currentPage, setCurrentPage] = useState('login');
+  const [loggedInUser, setLoggedInUser] = useState(null);
+  const [users, setUsers] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [isSignup, setIsSignup] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [error, setError] = useState('');
+
+  const dashboardData = { total_users: 15420, total_movies: 8543, total_revenue: 2847650 };
+  const moviesData = [
+    { id: 1, title: "Stranger Things S4", genre: "Sci-Fi", year: 2022, duration: 78, rating: 9.2 },
+    { id: 2, title: "The Witcher", genre: "Fantasy", year: 2021, duration: 65, rating: 8.7 },
+    { id: 3, title: "Money Heist", genre: "Thriller", year: 2021, duration: 50, rating: 9.0 },
+    { id: 4, title: "Crown", genre: "Drama", year: 2020, duration: 58, rating: 8.9 },
+    { id: 5, title: "Squid Game", genre: "Thriller", year: 2021, duration: 54, rating: 9.5 }
+  ];
+  const usersDataTable = [
+    { name: "John Doe", email: "john@example.com", age: 28, country: "USA", plan: "Premium" },
+    { name: "Sarah Smith", email: "sarah@example.com", age: 34, country: "UK", plan: "Standard" },
+    { name: "Mike Johnson", email: "mike@example.com", age: 22, country: "Canada", plan: "Basic" },
+    { name: "Emma Wilson", email: "emma@example.com", age: 29, country: "Australia", plan: "Premium" },
+    { name: "David Brown", email: "david@example.com", age: 45, country: "USA", plan: "Standard" }
+  ];
+  const subscriptionsData = [
+    { user: "John Doe", plan: "Premium", start: "2024-01-15", end: "2025-01-15", price: "$17.99" },
+    { user: "Sarah Smith", plan: "Standard", start: "2024-03-20", end: "2025-03-20", price: "$13.99" },
+    { user: "Mike Johnson", plan: "Basic", start: "2024-06-10", end: "2025-06-10", price: "$9.99" },
+    { user: "Emma Wilson", plan: "Premium", start: "2024-02-05", end: "2025-02-05", price: "$17.99" },
+    { user: "David Brown", plan: "Standard", start: "2024-04-12", end: "2025-04-12", price: "$13.99" }
+  ];
+  const paymentsData = [
+    { user: "John Doe", amount: "$17.99", date: "2024-10-15", plan: "Premium" },
+    { user: "Sarah Smith", amount: "$13.99", date: "2024-10-20", plan: "Standard" },
+    { user: "Mike Johnson", amount: "$9.99", date: "2024-10-10", plan: "Basic" },
+    { user: "Emma Wilson", amount: "$17.99", date: "2024-10-05", plan: "Premium" },
+    { user: "David Brown", amount: "$13.99", date: "2024-10-12", plan: "Standard" }
+  ];
+  const watchHistoryData = [
+    { user: "John Doe", movie: "Stranger Things S4", date: "2024-10-28", device: "TV" },
+    { user: "Sarah Smith", movie: "The Witcher", date: "2024-10-27", device: "Laptop" },
+    { user: "Mike Johnson", movie: "Squid Game", date: "2024-10-26", device: "Mobile" },
+    { user: "Emma Wilson", movie: "Money Heist", date: "2024-10-25", device: "TV" },
+    { user: "David Brown", movie: "Crown", date: "2024-10-24", device: "Laptop" }
+  ];
+  const ratingsData = [
+    { movie: "Stranger Things S4", user: "John Doe", rating: 9, review: "Amazing season!" },
+    { movie: "The Witcher", user: "Sarah Smith", rating: 8, review: "Great fantasy series" },
+    { movie: "Squid Game", user: "Mike Johnson", rating: 10, review: "Mind-blowing!" },
+    { movie: "Money Heist", user: "Emma Wilson", rating: 9, review: "Intense and exciting" },
+    { movie: "Crown", user: "David Brown", rating: 8, review: "Well crafted drama" }
+  ];
+  const genreData = [
+    { genre: 'Sci-Fi', count: 1250 },
+    { genre: 'Drama', count: 2100 },
+    { genre: 'Thriller', count: 1800 },
+    { genre: 'Fantasy', count: 950 },
+    { genre: 'Comedy', count: 1443 }
+  ];
+  const ratingData = [
+    { name: 'Jan', rating: 8.2 },
+    { name: 'Feb', rating: 8.4 },
+    { name: 'Mar', rating: 8.3 },
+    { name: 'Apr', rating: 8.6 },
+    { name: 'May', rating: 8.8 }
+  ];
+  const revenueData = [
+    { month: 'Jan', revenue: 420000 },
+    { month: 'Feb', revenue: 485000 },
+    { month: 'Mar', revenue: 510000 },
+    { month: 'Apr', revenue: 545000 },
+    { month: 'May', revenue: 580000 }
+  ];
+  const planDistribution = [
+    { name: 'Basic', value: 35, color: '#888888' },
+    { name: 'Standard', value: 40, color: '#E50914' },
+    { name: 'Premium', value: 25, color: '#FFD700' }
+  ];
+
+  const handleLogin = () => {
+    setError('');
+    if (!email || !password) {
+      setError('Please fill in all fields');
+      return;
+    }
+    const user = users[email];
+    if (!user) {
+      setError('User not found. Please sign up first!');
+      return;
+    }
+    if (user.password !== password) {
+      setError('Incorrect password');
+      return;
+    }
+    setLoggedInUser(user);
+    setCurrentPage('dashboard');
+    setEmail('');
+    setPassword('');
+  };
+
+  const handleSignup = () => {
+    setError('');
+    if (!email || !password || !name) {
+      setError('Please fill in all fields');
+      return;
+    }
+    if (users[email]) {
+      setError('User already exists! Please login instead.');
+      return;
+    }
+    const newUser = { email, password, name, createdAt: new Date().toISOString() };
+    setUsers({ ...users, [email]: newUser });
+    setLoggedInUser(newUser);
+    setCurrentPage('dashboard');
+    setEmail('');
+    setPassword('');
+    setName('');
+  };
+
+  const handleLogout = () => {
+    setLoggedInUser(null);
+    setCurrentPage('login');
+  };
+
+  const handleKeyPress = (e) => {
+    if (e.key === 'Enter') {
+      isSignup ? handleSignup() : handleLogin();
+    }
+  };
+
+  if (currentPage === 'login') {
+    return (
+      <div className="min-h-screen bg-black flex items-center justify-center p-4">
+        <div className="bg-zinc-900 rounded-lg shadow-2xl p-8 w-full max-w-md border border-zinc-800">
+          <div className="text-center mb-8">
+            <h1 className="text-5xl font-bold text-red-600 mb-2">NetflixDB</h1>
+            <p className="text-gray-400">{isSignup ? 'Create your account' : 'Sign in to your account'}</p>
+          </div>
+          {error && (
+            <div className="bg-red-900 bg-opacity-50 border border-red-600 text-red-200 px-4 py-3 rounded-lg mb-4 text-sm">
+              {error}
+            </div>
+          )}
+          <div className="space-y-4">
+            {isSignup && (
+              <div>
+                <label className="block text-gray-300 text-sm font-semibold mb-2">Name</label>
+                <div className="relative">
+                  <User className="absolute left-3 top-3 text-gray-500 w-5 h-5" />
+                  <input type="text" value={name} onChange={(e) => setName(e.target.value)} onKeyPress={handleKeyPress} className="w-full pl-10 pr-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:ring-2 focus:ring-red-600 focus:border-transparent outline-none" placeholder="Enter your name" />
+                </div>
+              </div>
+            )}
+            <div>
+              <label className="block text-gray-300 text-sm font-semibold mb-2">Email</label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-3 text-gray-500 w-5 h-5" />
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} onKeyPress={handleKeyPress} className="w-full pl-10 pr-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:ring-2 focus:ring-red-600 focus:border-transparent outline-none" placeholder="you@example.com" />
+              </div>
+            </div>
+            <div>
+              <label className="block text-gray-300 text-sm font-semibold mb-2">Password</label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-3 text-gray-500 w-5 h-5" />
+                <input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} onKeyPress={handleKeyPress} className="w-full pl-10 pr-10 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:ring-2 focus:ring-red-600 focus:border-transparent outline-none" placeholder="Enter password" />
+                <button onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-3 text-gray-500 hover:text-gray-300">
+                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
+              </div>
+            </div>
+            {!isSignup && (
+              <div className="flex items-center">
+                <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="w-4 h-4 text-red-600 bg-zinc-800 border-zinc-700 rounded focus:ring-red-600" />
+                <label className="ml-2 text-sm text-gray-300">Remember me</label>
+              </div>
+            )}
+            <button onClick={isSignup ? handleSignup : handleLogin} className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 transform hover:scale-105">
+              {isSignup ? 'Sign Up' : 'Login'}
+            </button>
+          </div>
+          <div className="mt-6 text-center">
+            <button onClick={() => { setIsSignup(!isSignup); setError(''); setEmail(''); setPassword(''); setName(''); }} className="text-gray-400 hover:text-red-500 text-sm">
+              {isSignup ? 'Already have an account? Login' : "Don't have an account? Sign up"}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-black text-white">
+      <div className="bg-zinc-900 border-b border-zinc-800 px-6 py-4 flex justify-between items-center sticky top-0 z-50">
+        <h1 className="text-2xl font-bold text-red-600">NetflixDB Dashboard</h1>
+        <div className="flex items-center gap-4">
+          <span className="text-gray-300">Welcome, {loggedInUser?.name}</span>
+          <button onClick={handleLogout} className="flex items-center gap-2 bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg transition">
+            <LogOut className="w-4 h-4" />
+            Logout
+          </button>
+        </div>
+      </div>
+      <div className="flex">
+        <div className="w-64 bg-zinc-900 min-h-screen p-6 border-r border-zinc-800">
+          <nav className="space-y-2">
+            {[
+              { name: 'Dashboard', icon: TrendingUp, page: 'dashboard' },
+              { name: 'Movies', icon: Film, page: 'movies' },
+              { name: 'Users', icon: Users, page: 'users' },
+              { name: 'Subscriptions', icon: CreditCard, page: 'subscriptions' },
+              { name: 'Payments', icon: DollarSign, page: 'payments' },
+              { name: 'Watch History', icon: Clock, page: 'watchhistory' },
+              { name: 'Ratings', icon: Star, page: 'ratings' },
+              { name: 'Analytics', icon: BarChart3, page: 'analytics' }
+            ].map((item) => (
+              <button key={item.page} onClick={() => setCurrentPage(item.page)} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition ${currentPage === item.page ? 'bg-red-600 text-white' : 'text-gray-400 hover:bg-zinc-800 hover:text-white'}`}>
+                <item.icon className="w-5 h-5" />
+                {item.name}
+              </button>
+            ))}
+          </nav>
+        </div>
+        <div className="flex-1 p-8">
+          {currentPage === 'dashboard' && (
+            <div>
+              <h2 className="text-3xl font-bold mb-8">Welcome to Netflix Database Dashboard</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div className="bg-gradient-to-br from-red-600 to-red-800 rounded-lg p-6 shadow-lg transform hover:scale-105 transition">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-red-200 text-sm">Total Users</p>
+                      <h3 className="text-4xl font-bold mt-2">{dashboardData.total_users.toLocaleString()}</h3>
+                    </div>
+                    <Users className="w-16 h-16 text-red-200 opacity-50" />
+                  </div>
+                </div>
+                <div className="bg-gradient-to-br from-purple-600 to-purple-800 rounded-lg p-6 shadow-lg transform hover:scale-105 transition">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-purple-200 text-sm">Total Movies</p>
+                      <h3 className="text-4xl font-bold mt-2">{dashboardData.total_movies.toLocaleString()}</h3>
+                    </div>
+                    <Film className="w-16 h-16 text-purple-200 opacity-50" />
+                  </div>
+                </div>
+                <div className="bg-gradient-to-br from-green-600 to-green-800 rounded-lg p-6 shadow-lg transform hover:scale-105 transition">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-green-200 text-sm">Total Revenue</p>
+                      <h3 className="text-4xl font-bold mt-2">${(dashboardData.total_revenue / 1000000).toFixed(2)}M</h3>
+                    </div>
+                    <DollarSign className="w-16 h-16 text-green-200 opacity-50" />
+                  </div>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[
+                  { name: 'Movies', icon: Film, page: 'movies', color: 'bg-blue-600' },
+                  { name: 'Users', icon: Users, page: 'users', color: 'bg-green-600' },
+                  { name: 'Payments', icon: DollarSign, page: 'payments', color: 'bg-yellow-600' },
+                  { name: 'Analytics', icon: BarChart3, page: 'analytics', color: 'bg-purple-600' }
+                ].map((item) => (
+                  <button key={item.page} onClick={() => setCurrentPage(item.page)} className={`${item.color} hover:opacity-90 rounded-lg p-6 flex flex-col items-center gap-3 transition transform hover:scale-105`}>
+                    <item.icon className="w-8 h-8" />
+                    <span className="font-semibold">{item.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {currentPage === 'movies' && (
+            <div>
+              <h2 className="text-3xl font-bold mb-6">Movies Library</h2>
+              <div className="bg-zinc-900 rounded-lg overflow-hidden">
+                <table className="w-full">
+                  <thead className="bg-zinc-800">
+                    <tr>
+                      <th className="px-6 py-4 text-left">Title</th>
+                      <th className="px-6 py-4 text-left">Genre</th>
+                      <th className="px-6 py-4 text-left">Year</th>
+                      <th className="px-6 py-4 text-left">Duration</th>
+                      <th className="px-6 py-4 text-left">Rating</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {moviesData.map((movie) => (
+                      <tr key={movie.id} className="border-t border-zinc-800 hover:bg-zinc-800 transition">
+                        <td className="px-6 py-4 font-semibold">{movie.title}</td>
+                        <td className="px-6 py-4 text-gray-400">{movie.genre}</td>
+                        <td className="px-6 py-4 text-gray-400">{movie.year}</td>
+                        <td className="px-6 py-4 text-gray-400">{movie.duration} min</td>
+                        <td className="px-6 py-4"><span className="bg-yellow-600 px-3 py-1 rounded-full text-sm font-bold">{movie.rating}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+          {currentPage === 'users' && (
+            <div>
+              <h2 className="text-3xl font-bold mb-6">Users Management</h2>
+              <div className="bg-zinc-900 rounded-lg overflow-hidden">
+                <table className="w-full">
+                  <thead className="bg-zinc-800">
+                    <tr>
+                      <th className="px-6 py-4 text-left">Name</th>
+                      <th className="px-6 py-4 text-left">Email</th>
+                      <th className="px-6 py-4 text-left">Age</th>
+                      <th className="px-6 py-4 text-left">Country</th>
+                      <th className="px-6 py-4 text-left">Plan</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {usersDataTable.map((user, idx) => (
+                      <tr key={idx} className="border-t border-zinc-800 hover:bg-zinc-800 transition">
+                        <td className="px-6 py-4 flex items-center gap-3">
+                          <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center font-bold">{user.name.charAt(0)}</div>
+                          {user.name}
+                        </td>
+                        <td className="px-6 py-4 text-gray-400">{user.email}</td>
+                        <td className="px-6 py-4 text-gray-400">{user.age}</td>
+                        <td className="px-6 py-4 text-gray-400">{user.country}</td>
+                        <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-sm font-bold ${user.plan === 'Premium' ? 'bg-yellow-600' : user.plan === 'Standard' ? 'bg-red-600' : 'bg-gray-600'}`}>{user.plan}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+          {currentPage === 'subscriptions' && (
+            <div>
+              <h2 className="text-3xl font-bold mb-6">Subscriptions</h2>
+              <div className="bg-zinc-900 rounded-lg overflow-hidden">
+                <table className="w-full">
+                  <thead className="bg-zinc-800">
+                    <tr>
+                      <th className="px-6 py-4 text-left">User</th>
+                      <th className="px-6 py-4 text-left">Plan</th>
+                      <th className="px-6 py-4 text-left">Start Date</th>
+                      <th className="px-6 py-4 text-left">End Date</th>
+                      <th className="px-6 py-4 text-left">Price</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {subscriptionsData.map((sub, idx) => (
+                      <tr key={idx} className="border-t border-zinc-800 hover:bg-zinc-800 transition">
+                        <td className="px-6 py-4 font-semibold">{sub.user}</td>
+                        <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-sm font-bold ${sub.plan === 'Premium' ? 'bg-yellow-600 text-black' : sub.plan === 'Standard' ? 'bg-red-600' : 'bg-gray-600'}`}>{sub.plan}</span></td>
+                        <td className="px-6 py-4 text-gray-400">{sub.start}</td>
+                        <td className="px-6 py-4 text-gray-400">{sub.end}</td>
+                        <td className="px-6 py-4 text-green-400 font-bold">{sub.price}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+          {currentPage === 'payments' && (
+            <div>
+              <h2 className="text-3xl font-bold mb-6">Payments</h2>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div className="bg-zinc-900 rounded-lg p-6">
+                  <h3 className="text-xl font-bold mb-4">Revenue Distribution by Plan</h3>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie data={planDistribution} cx="50%" cy="50%" labelLine={false} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} outerRadius={100} fill="#8884d8" dataKey="value">
+                        {planDistribution.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="bg-zinc-900 rounded-lg overflow-hidden">
+                  <table className="w-full">
+                    <thead className="bg-zinc-800">
+                      <tr>
+                        <th className="px-6 py-4 text-left">User</th>
+                        <th className="px-6 py-4 text-left">Amount</th>
+                        <th className="px-6 py-4 text-left">Date</th>
+                        <th className="px-6 py-4 text-left">Plan</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {paymentsData.map((payment, idx) => (
+                        <tr key={idx} className="border-t border-zinc-800 hover:bg-zinc-800 transition">
+                          <td className="px-6 py-4">{payment.user}</td>
+                          <td className="px-6 py-4 text-green-400 font-bold">{payment.amount}</td>
+                          <td className="px-6 py-4 text-gray-400">{payment.date}</td>
+                          <td className="px-6 py-4 text-gray-400">{payment.plan}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+          {currentPage === 'watchhistory' && (
+            <div>
+              <h2 className="text-3xl font-bold mb-6">Watch History</h2>
+              <div className="bg-zinc-900 rounded-lg overflow-hidden">
+                <table className="w-full">
+                  <thead className="bg-zinc-800">
+                    <tr>
+                      <th className="px-6 py-4 text-left">User</th>
+                      <th className="px-6 py-4 text-left">Movie</th>
+                      <th className="px-6 py-4 text-left">Date</th>
+                      <th className="px-6 py-4 text-left">Device</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {watchHistoryData.map((item, idx) => (
+                      <tr key={idx} className="border-t border-zinc-800 hover:bg-zinc-800 transition">
+                        <td className="px-6 py-4 font-semibold">{item.user}</td>
+                        <td className="px-6 py-4 text-gray-400">{item.movie}</td>
+                        <td className="px-6 py-4 text-gray-400">{item.date}</td>
+                        <td className="px-6 py-4"><span className="bg-blue-600 px-3 py-1 rounded-full text-sm">{item.device}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+          {currentPage === 'ratings' && (
+            <div>
+              <h2 className="text-3xl font-bold mb-6">Movie Ratings</h2>
+              <div className="bg-zinc-900 rounded-lg overflow-hidden">
+                <table className="w-full">
+                  <thead className="bg-zinc-800">
+                    <tr>
+                      <th className="px-6 py-4 text-left">Movie</th>
+                      <th className="px-6 py-4 text-left">User</th>
+                      <th className="px-6 py-4 text-left">Rating</th>
+                      <th className="px-6 py-4 text-left">Review</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ratingsData.map((item, idx) => (
+                      <tr key={idx} className="border-t border-zinc-800 hover:bg-zinc-800 transition">
+                        <td className="px-6 py-4 font-semibold">{item.movie}</td>
+                        <td className="px-6 py-4 text-gray-400">{item.user}</td>
+                        <td className="px-6 py-4"><span className="bg-yellow-600 px-3 py-1 rounded-full text-sm font-bold">{item.rating}/10</span></td>
+                        <td className="px-6 py-4 text-gray-400 italic">{item.review}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+          {currentPage === 'analytics' && (
+            <div>
+              <h2 className="text-3xl font-bold mb-6">Analytics Dashboard</h2>
+              <div className="grid grid-cols-1 gap-6">
+                <div className="bg-zinc-900 rounded-lg p-6">
+                  <h3 className="text-xl font-bold mb-4">Genre-wise Movie Count</h3>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={genreData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                      <XAxis dataKey="genre" stroke="#9CA3AF" />
+                      <YAxis stroke="#9CA3AF" />
+                      <Tooltip contentStyle={{ backgroundColor: '#18181B', border: '1px solid #27272A' }} />
+                      <Bar dataKey="count" fill="#E50914" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="bg-zinc-900 rounded-lg p-6">
+                  <h3 className="text-xl font-bold mb-4">Average Movie Rating Trend</h3>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={ratingData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                      <XAxis dataKey="name" stroke="#9CA3AF" />
+                      <YAxis stroke="#9CA3AF" />
+                      <Tooltip contentStyle={{ backgroundColor: '#18181B', border: '1px solid #27272A' }} />
+                      <Bar dataKey="rating" fill="#FFD700" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="bg-zinc-900 rounded-lg p-6">
+                  <h3 className="text-xl font-bold mb-4">Revenue Over Time</h3>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <AreaChart data={revenueData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                      <XAxis dataKey="month" stroke="#9CA3AF" />
+                      <YAxis stroke="#9CA3AF" />
+                      <Tooltip contentStyle={{ backgroundColor: '#18181B', border: '1px solid #27272A' }} />
+                      <Area type="monotone" dataKey="revenue" stroke="#10B981" fill="#10B981" fillOpacity={0.6} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
